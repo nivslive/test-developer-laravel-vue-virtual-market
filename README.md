@@ -1,59 +1,130 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Virtual Market System 🚀
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+![Laravel](https://img.shields.io/badge/Laravel-12.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
+![Vue.js](https://img.shields.io/badge/Vue.js-3.x-4FC08D?style=for-the-badge&logo=vue.js&logoColor=white)
+![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-3.x-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)
+![PHPUnit](https://img.shields.io/badge/PHPUnit-11.x-3C9CD7?style=for-the-badge&logo=php&logoColor=white)
 
-## About Laravel
+Sistema completo de gestão de mercado virtual com Backend em Laravel e Frontend em Vue.js (SPA).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🌟 Destaques da Arquitetura (Sênior Level)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Este projeto foi construído seguindo as melhores práticas de engenharia de software modernas:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Backend (Laravel 12)
+- **Service Layer Pattern**: Lógica de negócios complexa (ex: criação de pedidos com validações cruzadas) isolada em Services (`App\Services\PedidoService`), mantendo Controllers magros.
+- **API Resources**: Camada de transformação de dados (`JsonResource`) para garantir contratos de API consistentes e desacoplados do banco de dados.
+- **Form Requests**: Validação de entrada isolada em classes dedicadas.
+- **Jobs Assíncronos**: Processamento de vínculo em massa de produtos via filas (Redis/Database).
+- **Testes de Integração (Feature Tests)**: Cobertura de rotas e fluxos críticos com PHPUnit.
+- **Transações de Banco de Dados**: Garantia de atomicidade em operações críticas (ex: Pedido + Itens).
 
-## Learning Laravel
+### Frontend (Vue 3 + Vite)
+- **Composition API**: Uso moderno do Vue 3 com `<script setup>`.
+- **Testes Unitários**: Componentes críticos testados com **Vitest** e **Vue Test Utils** (simulando Axios e Router).
+- **Composables**: Lógica reutilizável extraída (ex: `useToast` para notificações).
+- **UX Aprimorada**: Feedback visual não obstrutivo (Toasts) e validações em tempo real.
+- **TailwindCSS**: Estilização utilitária para desenvolvimento rápido e responsivo.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 🛠️ Instalação e Configuração
 
-## Laravel Sponsors
+### Pré-requisitos
+- PHP 8.2+
+- Composer
+- Node.js & NPM
+- SQLite (ou MySQL configurado)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### Passo a Passo
 
-### Premium Partners
+1. **Clone o repositório**
+   ```bash
+   git clone https://github.com/seu-usuario/virtual-market.git
+   cd virtual-market
+   ```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+2. **Instale as dependências de Backend**
+   ```bash
+   composer install
+   ```
 
-## Contributing
+3. **Configure o ambiente**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   *Certifique-se de configurar o banco de dados no `.env`. Por padrão, o projeto suporta SQLite.*
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+4. **Prepare o Banco de Dados**
+   ```bash
+   touch database/database.sqlite # Se usar SQLite
+   php artisan migrate
+   ```
 
-## Code of Conduct
+5. **Instale as dependências de Frontend**
+   ```bash
+   npm install
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+6. **Compile os assets (Build)**
+   ```bash
+   npm run build
+   ```
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## 🚀 Executando o Projeto
 
-## License
+Para desenvolvimento local, você precisará de dois terminais:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**Terminal 1 (Servidor Laravel):**
+```bash
+php artisan serve
+```
+
+**Terminal 2 (Worker de Filas - Opcional para vínculos em massa):**
+```bash
+php artisan queue:work
+```
+*(Se estiver usando `QUEUE_CONNECTION=sync` no .env, não é necessário rodar o worker separadamente)*
+
+Acesse: `http://localhost:8000`
+
+---
+
+## 🧪 Rodando os Testes
+
+A qualidade é garantida por duas suítes de testes:
+
+### Backend (PHPUnit)
+Testa a API, Banco de Dados e Regras de Negócio.
+```bash
+php artisan test
+```
+
+### Frontend (Vitest)
+Testa os componentes Vue e integração com API (Mockada).
+```bash
+npm run test
+# ou
+npx vitest
+```
+
+---
+
+## 📚 Documentação da API
+
+A API segue o padrão RESTful. Principais endpoints:
+
+- `GET /api/fornecedores` - Lista fornecedores
+- `POST /api/fornecedores` - Cria fornecedor
+- `GET /api/produtos` - Lista produtos
+- `POST /api/pedidos` - Cria novo pedido (Payload complexo com validação de regras de negócio)
+
+---
+
+## 👨‍💻 Autor
+
+Desenvolvido com foco em Clean Code e Scalability.
