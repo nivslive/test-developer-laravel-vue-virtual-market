@@ -3,80 +3,45 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pedido;
-use App\Models\Produto;
-use App\Models\Fornecedor;
+use App\Services\PedidoService;
 use App\Http\Requests\StorePedidoRequest;
 use App\Http\Requests\UpdatePedidoRequest;
+use App\Http\Resources\PedidoResource;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class PedidoController extends Controller
 {
+    protected PedidoService $pedidoService;
+
+    public function __construct(PedidoService $pedidoService)
+    {
+        $this->pedidoService = $pedidoService;
+    }
+
     /**
      * Display a listing of the resource.
      */
-    public function index(): JsonResponse
+    public function index(): AnonymousResourceCollection
     {
         $pedidos = Pedido::with('fornecedor', 'itens.produto')->latest()->paginate(10);
-        return response()->json($pedidos);
+        return PedidoResource::collection($pedidos);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StorePedidoRequest $request): JsonResponse
+    public function store(StorePedidoRequest $request): JsonResponse|PedidoResource
     {
-        $validated = $request->validated();
-
-        // Verificar se fornecedor existe
-        $fornecedor = Fornecedor::findOrFail($validated['fornecedor_id']);
-
         try {
-            DB::beginTransaction();
+            $pedido = $this->pedidoService->criarPedido($request->validated());
 
-            $pedido = Pedido::create([
-                'fornecedor_id' => $fornecedor->id,
-                'status' => 'pendente',
-                'total' => 0
-            ]);
-
-            $totalPedido = 0;
-
-            foreach ($validated['itens'] as $item) {
-                $produto = Produto::findOrFail($item['produto_id']);
-
-                // Validar se produto está ativo
-                if (!$produto->ativo) {
-                    throw new \Exception("Produto {$produto->nome} está inativo e não pode ser adicionado.");
-                }
-
-                // Validar vínculo com fornecedor
-                if (!$fornecedor->produtos()->where('produtos.id', $produto->id)->exists()) {
-                    throw new \Exception("Produto {$produto->nome} não pertence ao fornecedor selecionado.");
-                }
-
-                $totalItem = $produto->preco * $item['quantidade'];
-                $totalPedido += $totalItem;
-
-                $pedido->itens()->create([
-                    'produto_id' => $produto->id,
-                    'quantidade' => $item['quantidade'],
-                    'preco_unitario' => $produto->preco,
-                    'total' => $totalItem
-                ]);
-            }
-
-            $pedido->update(['total' => $totalPedido]);
-
-            DB::commit();
-
-            return response()->json([
-                'message' => 'Pedido criado com sucesso!',
-                'data' => $pedido->load('itens')
-            ], 201);
+            return PedidoResource::make($pedido)
+                ->additional(['message' => 'Pedido criado com sucesso!'])
+                ->response()
+                ->setStatusCode(201);
 
         } catch (\Exception $e) {
-            DB::rollBack();
             return response()->json(['message' => $e->getMessage()], 422);
         }
     }
@@ -84,22 +49,20 @@ class PedidoController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Pedido $pedido): JsonResponse
+    public function show(Pedido $pedido): PedidoResource
     {
-        return response()->json($pedido->load('fornecedor', 'itens.produto'));
+        return new PedidoResource($pedido->load('fornecedor', 'itens.produto'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdatePedidoRequest $request, Pedido $pedido): JsonResponse
+    public function update(UpdatePedidoRequest $request, Pedido $pedido): PedidoResource
     {
         $pedido->update($request->validated());
 
-        return response()->json([
-            'message' => 'Pedido atualizado com sucesso!',
-            'data' => $pedido
-        ]);
+        return PedidoResource::make($pedido)
+            ->additional(['message' => 'Pedido atualizado com sucesso!']);
     }
 
     /**

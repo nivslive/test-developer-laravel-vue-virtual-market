@@ -33,10 +33,9 @@ class PedidoTest extends TestCase
 
         $response = $this->postJson('/api/pedidos', $dados);
 
-        // O total pode vir como string "200.00" ou float 200.00, dependendo do cast
-        // Como o JSON retorna "200.00" (string) e testamos com float, pode dar erro no assertJsonFragment estrito
+        // Agora com API Resource, o total vem como float
         $response->assertStatus(201)
-                 ->assertJsonFragment(['total' => '200.00']); 
+                 ->assertJsonFragment(['total' => 200.0]); 
 
         $this->assertDatabaseHas('pedidos', ['fornecedor_id' => $fornecedor->id, 'total' => 200.00]);
         $this->assertDatabaseHas('pedido_items', ['produto_id' => $produto->id, 'quantidade' => 2]);
