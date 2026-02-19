@@ -8,5 +8,7 @@ Route::get('/', function () {
 });
 
 Route::prefix('api')->group(function () {
-    Route::apiResource('fornecedores', FornecedorController::class);
+    Route::apiResource('fornecedores', FornecedorController::class)->parameters([
+        'fornecedores' => 'fornecedor'
+    ]);
 });
