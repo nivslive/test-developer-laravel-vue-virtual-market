@@ -1,5 +1,6 @@
 # Virtual Market System 🚀
 
+![CI/CD](https://img.shields.io/github/actions/workflow/status/seu-usuario/virtual-market/ci.yml?branch=main&style=for-the-badge&logo=github)
 ![Laravel](https://img.shields.io/badge/Laravel-12.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
 ![Vue.js](https://img.shields.io/badge/Vue.js-3.x-4FC08D?style=for-the-badge&logo=vue.js&logoColor=white)
 ![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
@@ -94,23 +95,60 @@ Acesse: `http://localhost:8000`
 
 ---
 
-## 🧪 Rodando os Testes
+## 🧪 Rodando os Testes (Comprehensive)
 
-A qualidade é garantida por duas suítes de testes:
+Para rodar a suíte completa de testes com um relatório visual detalhado, utilize o comando customizado:
 
-### Backend (PHPUnit)
-Testa a API, Banco de Dados e Regras de Negócio.
 ```bash
-php artisan test
+php artisan test:all
 ```
 
-### Frontend (Vitest)
-Testa os componentes Vue e integração com API (Mockada).
+Este comando executa sequencialmente:
+1.  **PHPUnit**: Testes de Feature e Unitários do Backend.
+2.  **Vitest**: Testes de Componentes e Lógica do Frontend.
+
+**Exemplo de Output:**
+
+```text
+    🚀 VIRTUAL MARKET SYSTEM
+    Running full system diagnostics and automated tests...
+
+   BACKEND  PHPUnit / Feature Tests / Services
+
+   PASS  Tests\Feature\PedidoTest
+  ✓ pode criar pedido com itens validos
+  ✓ nao pode criar pedido com produto nao vinculado
+
+   FRONTEND  Vitest / Components / Composables
+
+ ✓ tests/frontend/PedidoForm.test.js (3 tests)
+
+    ✅ ALL SYSTEMS OPERATIONAL
+    Ready for production deployment.
+```
+
+### Comandos Individuais
 ```bash
+# Apenas Backend
+php artisan test
+
+# Apenas Frontend
 npm run test
 # ou
 npx vitest
 ```
+
+---
+
+## 🔄 CI/CD Pipeline
+
+Este projeto conta com um workflow do **GitHub Actions** configurado em `.github/workflows/ci.yml`.
+A cada `push` ou `pull_request` na branch `main`, o pipeline executa automaticamente:
+1.  Setup do ambiente (PHP, Node, Composer, NPM).
+2.  Build dos assets (Vite).
+3.  Execução dos testes de Backend e Frontend.
+
+Isso garante que a qualidade do código seja mantida em todas as iterações.
 
 ---
 
@@ -127,4 +165,4 @@ A API segue o padrão RESTful. Principais endpoints:
 
 ## 👨‍💻 Autor
 
-Desenvolvido com foco em Clean Code e Scalability.
+Desenvolvido com foco em Clean Code, Scalability e Developer Experience.
