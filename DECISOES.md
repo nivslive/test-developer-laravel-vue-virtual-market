@@ -35,13 +35,24 @@ Este documento registra as decisões de arquitetura e design tomadas durante o d
     3. Cálculo de total feito no backend para segurança (Front apenas exibe estimativa).
     4. Validações rigorosas via FormRequest e Transaction no Controller para garantir integridade.
 
-### 5. Uso de IA
+### 5. Testes e Garantia de Qualidade
+- **Backend**: Testes de Integração (Feature Tests) com PHPUnit/Pest.
+  - Validam rotas, controllers, validações e persistência no banco.
+  - Comandos: `php artisan test`.
+- **Frontend**: Testes Unitários de Componentes com **Vitest** e **Vue Test Utils**.
+  - Validam a lógica de componentes Vue isoladamente.
+  - Mockam chamadas Axios para garantir que o frontend envia os dados corretos para o backend.
+  - Comandos: `npx vitest`.
+- **End-to-End (E2E)**: Tentativa de uso do Laravel Dusk, mas restrições de ambiente impediram execução completa. Focamos em testes de componentes para garantir a camada de apresentação.
+
+### 6. Uso de IA
 - A IA (Trae/Gemini-3-Pro) foi utilizada para:
   - Gerar estrutura inicial (Scaffolding).
   - Criar Migrations, Models e Controllers seguindo padrões.
   - Implementar testes automatizados (Feature Tests) para garantir robustez antes de avançar.
   - Criar componentes Vue.js e lógica de formulário complexa (como o Mestre-Detalhe de Pedidos).
   - Solucionar bugs de validação nos testes (ex: cast de float vs string em JSON).
+  - Implementar testes de frontend com Vitest para validar a integração API.
 
 ---
 *Este documento será atualizado a cada nova funcionalidade.*
