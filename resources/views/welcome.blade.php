@@ -18,10 +18,12 @@
                                 </router-link>
                             </div>
                             <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
-                                <router-link to="/fornecedores" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                                <router-link to="/fornecedores" active-class="border-indigo-500 text-gray-900" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
                                     Fornecedores
                                 </router-link>
-                                <!-- Futuros links -->
+                                <router-link to="/produtos" active-class="border-indigo-500 text-gray-900" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                                    Produtos
+                                </router-link>
                             </div>
                         </div>
                     </div>
