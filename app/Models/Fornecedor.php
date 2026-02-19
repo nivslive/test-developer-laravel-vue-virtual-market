@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Fornecedor extends Model
 {
@@ -21,4 +22,9 @@ class Fornecedor extends Model
     protected $casts = [
         'ativo' => 'boolean',
     ];
+
+    public function produtos(): BelongsToMany
+    {
+        return $this->belongsToMany(Produto::class, 'fornecedor_produto');
+    }
 }
