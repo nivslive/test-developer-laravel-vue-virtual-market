@@ -91,12 +91,13 @@
 import { ref, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import axios from 'axios';
+import { useToast } from '../../composables/useToast';
 
 const router = useRouter();
+const toast = useToast();
 const loading = ref(false);
 const fornecedores = ref([]);
-const produtosTodos = ref([]); // Todos os produtos do sistema (idealmente filtraria no backend, mas pra MVP ok)
-const produtosDoFornecedor = ref([]); // Produtos vinculados ao fornecedor selecionado (simulação frontend ou endpoint específico)
+const produtosTodos = ref([]);
 
 const form = ref({
     fornecedor_id: '',
@@ -119,16 +120,10 @@ onMounted(async () => {
         produtosTodos.value = resProdutos.data.data;
     } catch (error) {
         console.error('Erro ao carregar dados:', error);
+        toast.error('Erro ao carregar dados iniciais.');
     }
 });
 
-// Filtrar produtos quando seleciona fornecedor
-// Nota: Em um sistema real, chamariamos um endpoint /api/fornecedores/{id}/produtos
-// Como não criamos esse endpoint específico ainda, vamos assumir que o usuário deve saber quais produtos
-// Mas para UX, vamos filtrar se tivermos essa informação. 
-// Para simplificar e garantir funcionalidade, vamos permitir selecionar qualquer produto ATIVO 
-// e deixar o backend validar o vínculo (conforme requisito), mas idealmente o frontend já filtraria.
-// Vamos mostrar todos os produtos ativos por enquanto.
 const produtosDisponiveis = computed(() => {
     return produtosTodos.value.filter(p => p.ativo);
 });
@@ -143,7 +138,6 @@ const adicionarItem = () => {
     const produto = produtosTodos.value.find(p => p.id === itemTemp.value.produto_id);
     if (!produto) return;
 
-    // Verificar se já existe na lista
     const index = form.value.itens.findIndex(i => i.produto_id === itemTemp.value.produto_id);
     if (index >= 0) {
         form.value.itens[index].quantidade += itemTemp.value.quantidade;
@@ -151,7 +145,6 @@ const adicionarItem = () => {
         form.value.itens.push({ ...itemTemp.value });
     }
 
-    // Resetar temp
     itemTemp.value.produto_id = '';
     itemTemp.value.quantidade = 1;
 };
@@ -181,12 +174,14 @@ const totalPedido = computed(() => {
 const save = async () => {
     loading.value = true;
     try {
-        await axios.post('/api/pedidos', form.value);
+        const response = await axios.post('/api/pedidos', form.value);
+        const message = response.data.message || 'Pedido criado com sucesso!';
+        toast.success(message);
         router.push('/pedidos');
     } catch (error) {
         console.error('Erro ao criar pedido:', error);
         const msg = error.response?.data?.message || 'Erro ao criar pedido.';
-        alert(msg);
+        toast.error(msg);
     } finally {
         loading.value = false;
     }

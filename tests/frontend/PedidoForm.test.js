@@ -15,6 +15,16 @@ vi.mock('vue-router', () => ({
     useRoute: () => ({ params: {} })
 }));
 
+// Mock do Toast
+const successMock = vi.fn();
+const errorMock = vi.fn();
+vi.mock('../../resources/js/composables/useToast', () => ({
+    useToast: () => ({
+        success: successMock,
+        error: errorMock
+    })
+}));
+
 describe('PedidoForm.vue', () => {
     beforeEach(() => {
         vi.clearAllMocks();
@@ -128,7 +138,8 @@ describe('PedidoForm.vue', () => {
             ]
         });
 
-        // Verificar redirecionamento
+        // Verificar Toast e Redirecionamento
+        expect(successMock).toHaveBeenCalledWith('Sucesso');
         expect(pushMock).toHaveBeenCalledWith('/pedidos');
     });
 });
