@@ -8,17 +8,29 @@
     </head>
     <body class="antialiased bg-gray-100">
         <div id="app">
-            <div class="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-                <div class="sm:mx-auto sm:w-full sm:max-w-md">
-                    <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
-                        {{ config('app.name') }}
-                    </h2>
+            <nav class="bg-white shadow mb-8">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex justify-between h-16">
+                        <div class="flex">
+                            <div class="flex-shrink-0 flex items-center">
+                                <router-link to="/" class="text-xl font-bold text-gray-800">
+                                    Virtual Market
+                                </router-link>
+                            </div>
+                            <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
+                                <router-link to="/fornecedores" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                                    Fornecedores
+                                </router-link>
+                                <!-- Futuros links -->
+                            </div>
+                        </div>
+                    </div>
                 </div>
+            </nav>
 
-                <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-                    <example-component></example-component>
-                </div>
-            </div>
+            <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+                <router-view></router-view>
+            </main>
         </div>
     </body>
 </html>
