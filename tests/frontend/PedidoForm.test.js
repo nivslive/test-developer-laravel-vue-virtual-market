@@ -30,6 +30,15 @@ describe('PedidoForm.vue', () => {
         vi.clearAllMocks();
     });
 
+    // Configuração comum de mount com stubs para evitar warnings
+    const mountOptions = {
+        global: {
+            stubs: {
+                'router-link': true // Stub para <router-link>
+            }
+        }
+    };
+
     it('carrega fornecedores e produtos ao iniciar', async () => {
         // Preparar dados mockados
         const fornecedoresMock = [
@@ -48,7 +57,7 @@ describe('PedidoForm.vue', () => {
         });
 
         // Montar componente
-        const wrapper = mount(PedidoForm);
+        const wrapper = mount(PedidoForm, mountOptions);
 
         // Esperar promessas resolverem (onMounted)
         await flushPromises();
@@ -74,7 +83,7 @@ describe('PedidoForm.vue', () => {
         axios.get.mockResolvedValueOnce({ data: { data: fornecedoresMock } })
                  .mockResolvedValueOnce({ data: { data: produtosMock } });
 
-        const wrapper = mount(PedidoForm);
+        const wrapper = mount(PedidoForm, mountOptions);
         await flushPromises();
 
         // 1. Selecionar Fornecedor
@@ -115,7 +124,7 @@ describe('PedidoForm.vue', () => {
         
         axios.post.mockResolvedValue({ data: { message: 'Sucesso' } });
 
-        const wrapper = mount(PedidoForm);
+        const wrapper = mount(PedidoForm, mountOptions);
         await flushPromises();
 
         // Adicionar item (simulando passos anteriores)
