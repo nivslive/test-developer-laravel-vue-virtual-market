@@ -3,11 +3,13 @@ import FornecedorIndex from '../components/Fornecedor/Index.vue';
 import FornecedorForm from '../components/Fornecedor/Form.vue';
 import ProdutoIndex from '../components/Produto/Index.vue';
 import ProdutoForm from '../components/Produto/Form.vue';
+import PedidoIndex from '../components/Pedido/Index.vue';
+import PedidoForm from '../components/Pedido/Form.vue';
 
 const routes = [
     {
         path: '/',
-        redirect: '/fornecedores'
+        redirect: '/pedidos' // Mudando para pedidos ser a home
     },
     // Fornecedores
     {
@@ -42,6 +44,17 @@ const routes = [
         name: 'produtos.edit',
         component: ProdutoForm,
         props: true
+    },
+    // Pedidos
+    {
+        path: '/pedidos',
+        name: 'pedidos.index',
+        component: PedidoIndex
+    },
+    {
+        path: '/pedidos/create',
+        name: 'pedidos.create',
+        component: PedidoForm
     }
 ];
 
