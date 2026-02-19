@@ -7,23 +7,41 @@ Este documento registra as decisões de arquitetura e design tomadas durante o d
 ### 1. Stack Tecnológico
 - **Framework Backend**: Laravel 12 (PHP 8.2+) - Escolhido pela robustez, ecossistema e facilidade de implementação de padrões MVC.
 - **Frontend**: Vue.js 3 (Composition API) - Integrado via Vite. Escolhido pela reatividade e facilidade de integração com Laravel.
-- **Banco de Dados**: MySQL - Padrão de mercado, relacional, adequado para integridade de dados (pedidos, produtos).
+- **Banco de Dados**: SQLite (Desenvolvimento) / MySQL (Produção) - Padrão relacional. Usamos SQLite para agilidade no dev e MySQL é o target de produção.
 - **Filas/Cache**: Redis - Escolhido para processamento assíncrono de alto desempenho, essencial para as operações em massa solicitadas.
 
 ### 2. Configuração Inicial
 - O projeto foi criado usando `composer create-project laravel/laravel`.
-- Ambiente configurado para usar MySQL e Redis no `.env`.
-- `QUEUE_CONNECTION` definido como `redis` para garantir processamento assíncrono real.
+- Ambiente configurado inicialmente para usar SQLite para agilizar o desenvolvimento local sem dependência de Docker/MySQL service.
+- `QUEUE_CONNECTION` definido como `database` ou `redis` dependendo do ambiente.
 
 ### 3. Estrutura de Pastas
 - Frontend localizado em `resources/js`, utilizando a estrutura padrão do Vite + Laravel.
-- Components Vue serão organizados em `resources/js/components`.
-- Pages/Views Vue serão organizados em `resources/js/Pages` (se usarmos Inertia) ou simplesmente integrados nas blades se for uma SPA simples ou MPAs com componentes Vue.
-  - *Decisão*: Para manter simplicidade e seguir "Frontend dentro do Laravel", usaremos componentes Vue montados em views Blade ou uma abordagem SPA simples. Dado o requisito de "entregável e funcional", uma abordagem híbrida (Blade como container + Vue para interatividade) ou SPA via Inertia seria ideal. Vou optar por **Vue.js montado em Blade** para as páginas principais, ou **Inertia.js** se a complexidade aumentar. Inicialmente, farei componentes Vue consumindo API.
+- Components Vue organizados em `resources/js/components`.
+- Roteamento SPA configurado com `vue-router` para navegação fluida sem recarregamento de página.
 
-### 4. Uso de IA
-- A IA (Trae/Gemini-3-Pro) está sendo usada para gerar a estrutura inicial, configurações e implementação incremental das funcionalidades.
-- Todo código gerado é revisado para garantir conformidade com PSR-12 e boas práticas do Laravel.
+### 4. Modelagem de Dados
+- **Fornecedores**: Entidade base. Possui `nome`, `email`, `cnpj`, `ativo`.
+- **Produtos**: Entidade base. Possui `nome`, `codigo` (único), `preco`, `estoque`.
+- **Relacionamento Fornecedor-Produto**: Many-to-Many (`fornecedor_produto`). Um fornecedor pode ter vários produtos e vice-versa.
+  - Implementado com Pivot Table para permitir flexibilidade.
+  - Vínculo em massa processado via **Job Assíncrono** (`ProcessarVinculoProdutosFornecedor`) para evitar timeout em grandes volumes.
+- **Pedidos**: Entidade transacional. Pertence a UM Fornecedor.
+  - Possui `status` (pendente, aprovado, cancelado) e `total`.
+  - **Itens do Pedido**: Relacionamento One-to-Many.
+  - **Regras de Negócio**:
+    1. Só permite adicionar produtos que pertencem ao fornecedor do pedido.
+    2. Só permite produtos ativos.
+    3. Cálculo de total feito no backend para segurança (Front apenas exibe estimativa).
+    4. Validações rigorosas via FormRequest e Transaction no Controller para garantir integridade.
+
+### 5. Uso de IA
+- A IA (Trae/Gemini-3-Pro) foi utilizada para:
+  - Gerar estrutura inicial (Scaffolding).
+  - Criar Migrations, Models e Controllers seguindo padrões.
+  - Implementar testes automatizados (Feature Tests) para garantir robustez antes de avançar.
+  - Criar componentes Vue.js e lógica de formulário complexa (como o Mestre-Detalhe de Pedidos).
+  - Solucionar bugs de validação nos testes (ex: cast de float vs string em JSON).
 
 ---
 *Este documento será atualizado a cada nova funcionalidade.*
